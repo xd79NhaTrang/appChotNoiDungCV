@@ -362,17 +362,17 @@
     </div>
 </div>
 
-<!-- Modal hiển thị ảnh để lưu hoặc nhấn giữ trên Zalo/iPhone -->
+<!-- Modal hiển thị ảnh với 2 nút: Tải về máy & Đóng -->
 <div id="image-modal">
     <div class="modal-content" style="text-align: center;">
         <h3>📸 Ảnh đã tạo xong</h3>
         <div class="image-guide">
-            👉 Trên Zalo / iPhone: <b>Nhấn giữ vào ảnh bên dưới</b> để chọn <b>"Lưu ảnh"</b> hoặc <b>"Chia sẻ"</b>.
+            👉 Trên Zalo / iPhone: <b>Nhấn giữ trực tiếp vào ảnh bên dưới</b> để chọn <b>"Lưu ảnh"</b> hoặc <b>"Chia sẻ"</b>.
         </div>
         <div id="image-preview-box"></div>
         <div class="modal-actions">
-            <a id="btn-direct-download" class="btn-export" style="flex: 1; text-decoration: none; padding: 10px; font-size: 14px; text-align: center;">⬇️ Tải về máy</a>
-            <button class="modal-close" style="flex: 1;" onclick="closeImageModal()">Đóng</button>
+            <button type="button" id="btn-direct-download" class="btn-export" style="flex: 1; padding: 10px; font-size: 14px;" onclick="downloadAndClose()">⬇️ Tải về máy</button>
+            <button type="button" class="modal-close" style="flex: 1;" onclick="closeImageModal()">Đóng</button>
         </div>
     </div>
 </div>
@@ -390,6 +390,7 @@
 
 <script>
     let activeInput = null;
+    let currentImageData = "";
 
     window.onload = function() {
         addRow("");
@@ -536,6 +537,27 @@
 
     function closeImageModal() {
         document.getElementById("image-modal").style.display = "none";
+        currentImageData = "";
+    }
+
+    // Tải ảnh về máy và tự động đóng khung xem trước ngay lập tức
+    function downloadAndClose() {
+        if (!currentImageData) {
+            closeImageModal();
+            return;
+        }
+
+        const link = document.createElement("a");
+        link.href = currentImageData;
+        link.download = `ChotNoiDung_${Date.now()}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        // Đóng modal ngay sau khi kích hoạt tải về
+        setTimeout(() => {
+            closeImageModal();
+        }, 150);
     }
 
     function escapeHTML(str) {
@@ -615,15 +637,10 @@
             btnExport.innerText = originalBtnText;
             btnExport.disabled = false;
 
-            const imgData = canvas.toDataURL("image/png");
+            currentImageData = canvas.toDataURL("image/png");
 
-            // Hiển thị ảnh trong Modal để Zalo / iPhone nhấn giữ lưu dễ dàng
             const previewBox = document.getElementById("image-preview-box");
-            previewBox.innerHTML = `<img src="${imgData}" alt="Ảnh nội dung" />`;
-
-            const downloadBtn = document.getElementById("btn-direct-download");
-            downloadBtn.href = imgData;
-            downloadBtn.download = `ChotNoiDung_${Date.now()}.png`;
+            previewBox.innerHTML = `<img src="${currentImageData}" alt="Ảnh nội dung" />`;
 
             document.getElementById("image-modal").style.display = "flex";
         }).catch(err => {
