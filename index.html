@@ -33,22 +33,12 @@
             margin-bottom: 20px;
             font-size: 20px;
         }
-        .form-group {
-            margin-bottom: 15px;
-        }
         label {
             display: block;
             font-weight: bold;
             margin-bottom: 5px;
             color: #555;
             font-size: 14px;
-        }
-        input[type="text"] {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 15px;
         }
         
         #rows-wrapper {
@@ -254,21 +244,6 @@
             border-radius: 8px;
             border: 2px solid #1a73e8;
         }
-        .export-title {
-            text-align: center;
-            font-weight: bold;
-            color: #1a73e8;
-            font-size: 18px;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-        }
-        .export-meta {
-            font-size: 13px;
-            color: #666;
-            margin-bottom: 15px;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 8px;
-        }
         .export-item {
             margin-bottom: 12px;
             font-size: 15px;
@@ -290,16 +265,6 @@
 
 <div class="container">
     <h2>SỔ TAY CHỐT NỘI DUNG CÔNG VIỆC</h2>
-    
-    <div class="form-group">
-        <label>Tên Công Trình / Dự Án:</label>
-        <input type="text" id="project-name" placeholder="Ví dụ: iHOME - Chòi BBQ Cam Ranh">
-    </div>
-
-    <div class="form-group">
-        <label>Các Bên Tham Gia:</label>
-        <input type="text" id="participants" placeholder="Ví dụ: Chủ nhà & Kỹ sư">
-    </div>
 
     <label style="margin-bottom: 8px; display:block;">Nội dung chi tiết (Enter xuống dòng tự động gạch đầu dòng & viết hoa):</label>
     
@@ -348,8 +313,6 @@
 <!-- Khu vực ẩn dùng để render ảnh xuất ra -->
 <div id="export-container" style="position: absolute; left: -9999px; top: 0; width: 600px; background: #fff; padding: 25px;">
     <div id="export-area">
-        <div class="export-title">BIÊN BẢN CHỐT NỘI DUNG CÔNG VIỆC</div>
-        <div class="export-meta" id="ex-meta">Công trình: ...</div>
         <div id="ex-content-list"></div>
         <div class="export-footer">
             <div style="font-size: 13px; color: #1a73e8; font-weight: bold; font-style: italic;" id="ex-time"></div>
@@ -488,12 +451,7 @@
 
     // Mở bảng hiện văn bản để chép thủ công 100% thành công trên điện thoại
     function openCopyModal() {
-        const projectName = document.getElementById("project-name").value || "Công trình chưa đặt tên";
-        const participants = document.getElementById("participants").value || "";
-        
-        let textToCopy = `BIÊN BẢN CHỐT NỘI DUNG\nCông trình: ${projectName}\n`;
-        if(participants) textToCopy += `Thành phần: ${participants}\n`;
-        textToCopy += `--------------------\n`;
+        let textToCopy = "";
 
         const rows = document.querySelectorAll(".row-item");
         rows.forEach((row, idx) => {
@@ -505,11 +463,10 @@
         });
 
         const now = new Date();
-        textToCopy += `\nThời gian: ${now.toLocaleDateString('vi-VN')} lúc ${now.toLocaleTimeString('vi-VN')}`;
+        textToCopy += `\n${now.toLocaleDateString('vi-VN')} ${now.toLocaleTimeString('vi-VN')}`;
 
-        document.getElementById("modal-text-box").value = textToCopy;
+        document.getElementById("modal-text-box").value = textToCopy.trim();
         document.getElementById("copy-modal").style.display = "flex";
-        // Tự động bôi đen toàn bộ text trong ô để dễ copy
         document.getElementById("modal-text-box").select();
     }
 
@@ -525,11 +482,7 @@
 
         window.speechSynthesis.cancel();
 
-        const projectName = document.getElementById("project-name").value || "Công trình chưa đặt tên";
-        const participants = document.getElementById("participants").value || "";
-        
-        let textToSpeak = `Công trình: ${projectName}. `;
-        if(participants) textToSpeak += `Thành phần tham gia: ${participants}. `;
+        let textToSpeak = "";
 
         const rows = document.querySelectorAll(".row-item");
         rows.forEach((row, idx) => {
@@ -539,6 +492,8 @@
                 textToSpeak += `Mục ${idx + 1}: ${text}. `;
             }
         });
+
+        if (!textToSpeak) return;
 
         const utterance = new SpeechSynthesisUtterance(textToSpeak);
         utterance.lang = 'vi-VN';
@@ -564,13 +519,8 @@
     }
 
     function exportImage() {
-        const projectName = document.getElementById("project-name").value || "Chưa đặt tên công trình";
-        const participants = document.getElementById("participants").value || "Không ghi chú";
-        
-        document.getElementById("ex-meta").innerHTML = `<b>Công trình:</b> ${projectName}<br><b>Thành phần:</b> ${participants}`;
-        
         const now = new Date();
-        document.getElementById("ex-time").innerText = `Thời gian chốt: ${now.toLocaleDateString('vi-VN')} lúc ${now.toLocaleTimeString('vi-VN')}`;
+        document.getElementById("ex-time").innerText = `${now.toLocaleDateString('vi-VN')} ${now.toLocaleTimeString('vi-VN')}`;
 
         const exList = document.getElementById("ex-content-list");
         exList.innerHTML = "";
@@ -599,7 +549,7 @@
             exportContainer.style.left = "-9999px";
             
             const link = document.createElement('a');
-            link.download = `BienBan_ChotNoiDung_${Date.now()}.png`;
+            link.download = `ChotNoiDung_${Date.now()}.png`;
             link.href = canvas.toDataURL("image/png");
             link.click();
         });
