@@ -151,34 +151,34 @@
             right: 0;
             background: #ffffff;
             border-top: 1px solid #ccc;
-            padding: 8px 10px;
+            padding: 10px 14px;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
             z-index: 1000;
         }
         .toolbar-group {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 8px;
         }
         .btn-tool {
-            padding: 6px 10px;
+            padding: 7px 12px;
             border: 1px solid #ccc;
             background: #f8f9fa;
             border-radius: 4px;
             cursor: pointer;
-            font-size: 13px;
+            font-size: 14px;
             font-weight: bold;
         }
         .btn-bold.active { background: #333; color: #fff; border-color: #333; }
         
         .color-dot {
-            width: 22px;
-            height: 22px;
+            width: 24px;
+            height: 24px;
             border-radius: 50%;
             display: inline-block;
             cursor: pointer;
@@ -194,19 +194,9 @@
             background: #17a2b8;
             color: #fff;
             border: none;
-            padding: 6px 10px;
+            padding: 8px 14px;
             border-radius: 6px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .btn-speak {
-            background: #ffc107;
-            color: #000;
-            border: none;
-            padding: 6px 8px;
-            border-radius: 6px;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: bold;
             cursor: pointer;
         }
@@ -214,20 +204,11 @@
             background: #007bff;
             color: #fff;
             border: none;
-            padding: 6px 10px;
+            padding: 8px 14px;
             border-radius: 6px;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: bold;
             cursor: pointer;
-        }
-        
-        select.speed-select, select.voice-select {
-            padding: 5px;
-            border-radius: 4px;
-            border: 1px solid #ccc;
-            font-size: 11px;
-            background: #fff;
-            font-weight: bold;
         }
 
         /* Modal hiển thị chung */
@@ -368,16 +349,6 @@
     
     <div class="toolbar-group">
         <button class="btn-copy" onclick="openCopyModal()" title="Chép văn bản">📋 Chép</button>
-        <select id="voice-select" class="voice-select" title="Giọng đọc">
-            <option value="male">Nam</option>
-            <option value="female">Nữ</option>
-        </select>
-        <select id="speech-speed" class="speed-select" title="Tốc độ">
-            <option value="1">1x</option>
-            <option value="1.5">1.5x</option>
-            <option value="2">2x</option>
-        </select>
-        <button class="btn-speak" onclick="speakText()" title="Đọc">🔊 Đọc</button>
         <button class="btn-export" id="btn-export-img" onclick="exportImage()">📸 Ảnh</button>
     </div>
 </div>
@@ -419,18 +390,6 @@
 
 <script>
     let activeInput = null;
-    let vietnameseVoices = [];
-
-    function loadVoices() {
-        if (!('speechSynthesis' in window)) return;
-        const voices = window.speechSynthesis.getVoices();
-        vietnameseVoices = voices.filter(v => v.lang.includes('vi') || v.lang.includes('VI'));
-    }
-
-    if ('speechSynthesis' in window) {
-        loadVoices();
-        window.speechSynthesis.onvoiceschanged = loadVoices;
-    }
 
     window.onload = function() {
         addRow("");
@@ -577,55 +536,6 @@
 
     function closeImageModal() {
         document.getElementById("image-modal").style.display = "none";
-    }
-
-    function speakText() {
-        if (!('speechSynthesis' in window)) {
-            alert("Trình duyệt của bạn không hỗ trợ đọc văn bản!");
-            return;
-        }
-
-        window.speechSynthesis.cancel();
-
-        const docTitle = document.getElementById("doc-title").value.trim();
-        let textToSpeak = "";
-
-        if (docTitle !== "") {
-            textToSpeak += `${docTitle}. `;
-        }
-
-        const rows = document.querySelectorAll(".row-item");
-        rows.forEach((row, idx) => {
-            const textarea = row.querySelector("textarea");
-            const text = textarea.value.trim();
-            if (text !== "") {
-                textToSpeak += `Mục ${idx + 1}: ${text}. `;
-            }
-        });
-
-        if (!textToSpeak) return;
-
-        const utterance = new SpeechSynthesisUtterance(textToSpeak);
-        utterance.lang = 'vi-VN';
-
-        const selectedVoiceType = document.getElementById("voice-select").value;
-        if (vietnameseVoices.length > 0) {
-            let chosenVoice = vietnameseVoices[0];
-            for (let v of vietnameseVoices) {
-                const nameLower = v.name.toLowerCase();
-                if (selectedVoiceType === 'male' && (nameLower.includes('male') || nameLower.includes('nam'))) {
-                    chosenVoice = v;
-                    break;
-                } else if (selectedVoiceType === 'female' && (nameLower.includes('female') || nameLower.includes('nu'))) {
-                    chosenVoice = v;
-                    break;
-                }
-            }
-            utterance.voice = chosenVoice;
-        }
-        
-        utterance.rate = parseFloat(document.getElementById("speech-speed").value);
-        window.speechSynthesis.speak(utterance);
     }
 
     function escapeHTML(str) {
