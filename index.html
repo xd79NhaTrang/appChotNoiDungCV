@@ -27,11 +27,28 @@
             border-radius: 12px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
-        h2 {
+        .title-input {
+            width: 100%;
             text-align: center;
             color: #1a73e8;
             margin-bottom: 20px;
             font-size: 20px;
+            font-weight: bold;
+            border: 1px dashed #b6d4fe;
+            background: #f8fbff;
+            border-radius: 8px;
+            padding: 10px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .title-input:focus {
+            border: 1px solid #1a73e8;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
+        }
+        .title-input::placeholder {
+            color: #8ab4f8;
+            font-weight: normal;
         }
         label {
             display: block;
@@ -244,6 +261,16 @@
             border-radius: 8px;
             border: 2px solid #1a73e8;
         }
+        .export-title {
+            text-align: center;
+            font-weight: bold;
+            color: #1a73e8;
+            font-size: 18px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            text-transform: uppercase;
+        }
         .export-item {
             margin-bottom: 12px;
             font-size: 15px;
@@ -264,7 +291,7 @@
 <body>
 
 <div class="container">
-    <h2>SỔ TAY CHỐT NỘI DUNG CÔNG VIỆC</h2>
+    <input type="text" id="doc-title" class="title-input" placeholder="Nhập tiêu đề...">
 
     <label style="margin-bottom: 8px; display:block;">Nội dung chi tiết (Enter xuống dòng tự động gạch đầu dòng & viết hoa):</label>
     
@@ -304,7 +331,7 @@
 <!-- Modal hiển thị nội dung để chép -->
 <div id="copy-modal">
     <div class="modal-content">
-        <h3>📋 Sao chép nội dung biên bản:</h3>
+        <h3>📋 Sao chép nội dung:</h3>
         <textarea id="modal-text-box" class="modal-textarea" readonly></textarea>
         <button class="modal-close" onclick="closeCopyModal()">Đóng</button>
     </div>
@@ -313,6 +340,7 @@
 <!-- Khu vực ẩn dùng để render ảnh xuất ra -->
 <div id="export-container" style="position: absolute; left: -9999px; top: 0; width: 600px; background: #fff; padding: 25px;">
     <div id="export-area">
+        <div class="export-title" id="ex-title" style="display: none;"></div>
         <div id="ex-content-list"></div>
         <div class="export-footer">
             <div style="font-size: 13px; color: #1a73e8; font-weight: bold; font-style: italic;" id="ex-time"></div>
@@ -451,7 +479,12 @@
 
     // Mở bảng hiện văn bản để chép thủ công 100% thành công trên điện thoại
     function openCopyModal() {
+        const docTitle = document.getElementById("doc-title").value.trim();
         let textToCopy = "";
+
+        if (docTitle !== "") {
+            textToCopy += `${docTitle.toUpperCase()}\n\n`;
+        }
 
         const rows = document.querySelectorAll(".row-item");
         rows.forEach((row, idx) => {
@@ -482,7 +515,12 @@
 
         window.speechSynthesis.cancel();
 
+        const docTitle = document.getElementById("doc-title").value.trim();
         let textToSpeak = "";
+
+        if (docTitle !== "") {
+            textToSpeak += `${docTitle}. `;
+        }
 
         const rows = document.querySelectorAll(".row-item");
         rows.forEach((row, idx) => {
@@ -519,6 +557,16 @@
     }
 
     function exportImage() {
+        const docTitle = document.getElementById("doc-title").value.trim();
+        const exTitle = document.getElementById("ex-title");
+
+        if (docTitle !== "") {
+            exTitle.innerText = docTitle;
+            exTitle.style.display = "block";
+        } else {
+            exTitle.style.display = "none";
+        }
+
         const now = new Date();
         document.getElementById("ex-time").innerText = `${now.toLocaleDateString('vi-VN')} ${now.toLocaleTimeString('vi-VN')}`;
 
