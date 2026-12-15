@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sổ Tay Chốt Nội Dung Công Việc</title>
+    <!-- Thư viện chụp ảnh xuất ra gửi Zalo -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f0f2f5;
+            color: #333;
+            padding: 15px;
+            padding-bottom: 110px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #1a73e8;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+            font-size: 14px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        
+        #rows-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .row-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            background: #fafafa;
+            border: 1px solid #e0e0e0;
+            padding: 8px;
+            border-radius: 8px;
+        }
+        .row-number {
+            font-weight: bold;
+            color: #1a73e8;
+            min-width: 25px;
+            padding-top: 8px;
+            font-size: 15px;
+        }
+        .row-textarea {
+            flex-grow: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            resize: none;
+            overflow-y: hidden;
+            line-height: 1.4;
+            min-height: 38px;
+        }
+        .row-textarea:focus {
+            border-color: #1a73e8;
+            outline: none;
+            background: #fff;
+        }
+        .btn-delete {
+            background: #ff4d4d;
+            border: none;
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            font-size: 12px;
+        }
+
+        .btn-add-row {
+            width: 100%;
+            padding: 12px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        .btn-add-row:active {
+            background: #218838;
+        }
+
+        /* Thanh công cụ chung gọn gàng ở đáy màn hình */
+        .floating-toolbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border-top: 1px solid #ccc;
+            padding: 8px 10px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-tool {
+            padding: 6px 10px;
+            border: 1px solid #ccc;
+            background: #f8f9fa;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .btn-bold.active { background: #333; color: #fff; border-color: #333; }
+        
+        .color-dot {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: inline-block;
+            cursor: pointer;
+            border: 2px solid #fff;
+            box-shadow: 0 0 3px rgba(0,0,0,0.4);
+        }
+        .c-red { background: #d93838; }
+        .c-blue { background: #1a73e8; }
+        .c-green { background: #138808; }
+        .c-black { background: #000; }
+
+        .btn-copy {
+            background: #17a2b8;
+            color: #fff;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-speak {
+            background: #ffc107;
+            color: #000;
+            border: none;
+            padding: 6px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-export {
+            background: #007bff;
+            color: #fff;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        select.speed-select, select.voice-select {
+            padding: 5px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 11px;
+            background: #fff;
+            font-weight: bold;
+        }
+
+        /* Modal hiển thị để chép thủ công chống lỗi trình duyệt */
+        #copy-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-content {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .modal-content h3 {
+            color: #1a73e8;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .modal-textarea {
+            width: 100%;
+            height: 180px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            resize: none;
+            margin-bottom: 10px;
+        }
+        .modal-close {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        /* Khung xuất ảnh mẫu gửi Zalo */
+        #export-area {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            border: 2px solid #1a73e8;
+        }
+        .export-title {
+            text-align: center;
+            font-weight: bold;
+            color: #1a73e8;
+            font-size: 18px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .export-meta {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+        }
+        .export-item {
+            margin-bottom: 12px;
+            font-size: 15px;
+            line-height: 1.4;
+            display: flex;
+            gap: 8px;
+        }
+        .export-footer {
+            margin-top: 25px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>SỔ TAY CHỐT NỘI DUNG CÔNG VIỆC</h2>
+    
+    <div class="form-group">
+        <label>Tên Công Trình / Dự Án:</label>
+        <input type="text" id="project-name" placeholder="Ví dụ: iHOME - Chòi BBQ Cam Ranh">
+    </div>
+
+    <div class="form-group">
+        <label>Các Bên Tham Gia:</label>
+        <input type="text" id="participants" placeholder="Ví dụ: Chủ nhà & Kỹ sư">
+    </div>
+
+    <label style="margin-bottom: 8px; display:block;">Nội dung chi tiết (Enter xuống dòng tự động gạch đầu dòng & viết hoa):</label>
+    
+    <div id="rows-wrapper">
+        <!-- Các dòng nội dung -->
+    </div>
+
+    <button class="btn-add-row" onclick="addRow('')">+ Thêm Dòng Mới</button>
+</div>
+
+<!-- Thanh công cụ chung gọn gàng ở đáy màn hình -->
+<div class="floating-toolbar">
+    <div class="toolbar-group">
+        <button class="btn-tool btn-bold" onclick="applyBoldActive()" title="In đậm">B</button>
+        <span class="color-dot c-black" onclick="applyColorActive('#000')" title="Đen"></span>
+        <span class="color-dot c-red" onclick="applyColorActive('#d93838')" title="Đỏ"></span>
+        <span class="color-dot c-blue" onclick="applyColorActive('#1a73e8')" title="Xanh dương"></span>
+        <span class="color-dot c-green" onclick="applyColorActive('#138808')" title="Xanh lá"></span>
+    </div>
+    
+    <div class="toolbar-group">
+        <button class="btn-copy" onclick="openCopyModal()" title="Chép văn bản">📋 Chép</button>
+        <select id="voice-select" class="voice-select" title="Giọng đọc">
+            <option value="male">Nam</option>
+            <option value="female">Nữ</option>
+        </select>
+        <select id="speech-speed" class="speed-select" title="Tốc độ">
+            <option value="1">1x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+        </select>
+        <button class="btn-speak" onclick="speakText()" title="Đọc">🔊 Đọc</button>
+        <button class="btn-export" onclick="exportImage()">📸 Ảnh</button>
+    </div>
+</div>
+
+<!-- Modal hiển thị nội dung để chép -->
+<div id="copy-modal">
+    <div class="modal-content">
+        <h3>📋 Sao chép nội dung biên bản:</h3>
+        <textarea id="modal-text-box" class="modal-textarea" readonly></textarea>
+        <button class="modal-close" onclick="closeCopyModal()">Đóng</button>
+    </div>
+</div>
+
+<!-- Khu vực ẩn dùng để render ảnh xuất ra -->
+<div id="export-container" style="position: absolute; left: -9999px; top: 0; width: 600px; background: #fff; padding: 25px;">
+    <div id="export-area">
+        <div class="export-title">BIÊN BẢN CHỐT NỘI DUNG CÔNG VIỆC</div>
+        <div class="export-meta" id="ex-meta">Công trình: ...</div>
+        <div id="ex-content-list"></div>
+        <div class="export-footer">
+            <div style="font-size: 13px; color: #1a73e8; font-weight: bold; font-style: italic;" id="ex-time"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let activeInput = null;
+    let vietnameseVoices = [];
+
+    function loadVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        vietnameseVoices = voices.filter(v => v.lang.includes('vi') || v.lang.includes('VI'));
+    }
+
+    if ('speechSynthesis' in window) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    window.onload = function() {
+        addRow("");
+    };
+
+    function addRow(textValue = "") {
+        const wrapper = document.getElementById("rows-wrapper");
+        
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "row-item";
+        rowDiv.innerHTML = `
+            <span class="row-number">1)</span>
+            <textarea class="row-textarea" rows="1" placeholder="Nhập nội dung...">${textValue}</textarea>
+            <button class="btn-delete" onclick="deleteRow(this)">Xóa</button>
+        `;
+        
+        const textarea = rowDiv.querySelector("textarea");
+        
+        textarea.addEventListener("input", function() {
+            this.style.height = "auto";
+            this.style.height = (this.scrollHeight) + "px";
+        });
+
+        textarea.addEventListener("focus", function() {
+            activeInput = this;
+            updateBoldButtonState();
+        });
+
+        textarea.addEventListener("keydown", function(e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                const value = this.value;
+                
+                const insertion = "\n- ";
+                this.value = value.substring(0, start) + insertion + value.substring(end);
+                this.selectionStart = this.selectionEnd = start + insertion.length;
+                
+                this.style.height = "auto";
+                this.style.height = (this.scrollHeight) + "px";
+            }
+        });
+
+        textarea.addEventListener("input", function(e) {
+            let val = this.value;
+            let lines = val.split("\n");
+            let modified = false;
+            for (let i = 0; i < lines.length; i++) {
+                if (lines[i].startsWith("- ") && lines[i].length > 2) {
+                    let firstChar = lines[i].charAt(2);
+                    let upperChar = firstChar.toUpperCase();
+                    if (firstChar !== upperChar) {
+                        lines[i] = "- " + upperChar + lines[i].slice(3);
+                        modified = true;
+                    }
+                }
+            }
+            if (modified) {
+                let cursorPosition = this.selectionStart;
+                this.value = lines.join("\n");
+                this.selectionStart = this.selectionEnd = cursorPosition;
+            }
+        });
+
+        wrapper.appendChild(rowDiv);
+        updateRowNumbers();
+        
+        textarea.style.height = "auto";
+        textarea.style.height = (textarea.scrollHeight) + "px";
+    }
+
+    function deleteRow(btn) {
+        const row = btn.closest(".row-item");
+        if(document.querySelectorAll(".row-item").length > 1) {
+            row.remove();
+            updateRowNumbers();
+        } else {
+            row.querySelector("textarea").value = "";
+        }
+    }
+
+    function updateRowNumbers() {
+        const rows = document.querySelectorAll(".row-item");
+        rows.forEach((row, idx) => {
+            row.querySelector(".row-number").innerText = (idx + 1) + ")";
+        });
+    }
+
+    function applyBoldActive() {
+        if (!activeInput) return;
+        const btnBold = document.querySelector(".btn-bold");
+        if (activeInput.style.fontWeight === "bold") {
+            activeInput.style.fontWeight = "normal";
+            btnBold.classList.remove("active");
+        } else {
+            activeInput.style.fontWeight = "bold";
+            btnBold.classList.add("active");
+        }
+    }
+
+    function updateBoldButtonState() {
+        const btnBold = document.querySelector(".btn-bold");
+        if (activeInput && activeInput.style.fontWeight === "bold") {
+            btnBold.classList.add("active");
+        } else {
+            btnBold.classList.remove("active");
+        }
+    }
+
+    function applyColorActive(colorCode) {
+        if (!activeInput) return;
+        activeInput.style.color = colorCode;
+    }
+
+    // Mở bảng hiện văn bản để chép thủ công 100% thành công trên điện thoại
+    function openCopyModal() {
+        const projectName = document.getElementById("project-name").value || "Công trình chưa đặt tên";
+        const participants = document.getElementById("participants").value || "";
+        
+        let textToCopy = `BIÊN BẢN CHỐT NỘI DUNG\nCông trình: ${projectName}\n`;
+        if(participants) textToCopy += `Thành phần: ${participants}\n`;
+        textToCopy += `--------------------\n`;
+
+        const rows = document.querySelectorAll(".row-item");
+        rows.forEach((row, idx) => {
+            const textarea = row.querySelector("textarea");
+            const text = textarea.value.trim();
+            if(text !== "") {
+                textToCopy += `${idx + 1}) ${text}\n`;
+            }
+        });
+
+        const now = new Date();
+        textToCopy += `\nThời gian: ${now.toLocaleDateString('vi-VN')} lúc ${now.toLocaleTimeString('vi-VN')}`;
+
+        document.getElementById("modal-text-box").value = textToCopy;
+        document.getElementById("copy-modal").style.display = "flex";
+        // Tự động bôi đen toàn bộ text trong ô để dễ copy
+        document.getElementById("modal-text-box").select();
+    }
+
+    function closeCopyModal() {
+        document.getElementById("copy-modal").style.display = "none";
+    }
+
+    function speakText() {
+        if (!('speechSynthesis' in window)) {
+            alert("Trình duyệt của bạn không hỗ trợ đọc văn bản!");
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+
+        const projectName = document.getElementById("project-name").value || "Công trình chưa đặt tên";
+        const participants = document.getElementById("participants").value || "";
+        
+        let textToSpeak = `Công trình: ${projectName}. `;
+        if(participants) textToSpeak += `Thành phần tham gia: ${participants}. `;
+
+        const rows = document.querySelectorAll(".row-item");
+        rows.forEach((row, idx) => {
+            const textarea = row.querySelector("textarea");
+            const text = textarea.value.trim();
+            if(text !== "") {
+                textToSpeak += `Mục ${idx + 1}: ${text}. `;
+            }
+        });
+
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        utterance.lang = 'vi-VN';
+
+        const selectedVoiceType = document.getElementById("voice-select").value;
+        if (vietnameseVoices.length > 0) {
+            let chosenVoice = vietnameseVoices[0];
+            for (let v of vietnameseVoices) {
+                const nameLower = v.name.toLowerCase();
+                if (selectedVoiceType === 'male' && (nameLower.includes('male') || nameLower.includes('nam'))) {
+                    chosenVoice = v;
+                    break;
+                } else if (selectedVoiceType === 'female' && (nameLower.includes('female') || nameLower.includes('nu'))) {
+                    chosenVoice = v;
+                    break;
+                }
+            }
+            utterance.voice = chosenVoice;
+        }
+        
+        utterance.rate = parseFloat(document.getElementById("speech-speed").value);
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function exportImage() {
+        const projectName = document.getElementById("project-name").value || "Chưa đặt tên công trình";
+        const participants = document.getElementById("participants").value || "Không ghi chú";
+        
+        document.getElementById("ex-meta").innerHTML = `<b>Công trình:</b> ${projectName}<br><b>Thành phần:</b> ${participants}`;
+        
+        const now = new Date();
+        document.getElementById("ex-time").innerText = `Thời gian chốt: ${now.toLocaleDateString('vi-VN')} lúc ${now.toLocaleTimeString('vi-VN')}`;
+
+        const exList = document.getElementById("ex-content-list");
+        exList.innerHTML = "";
+
+        const rows = document.querySelectorAll(".row-item");
+        rows.forEach((row, idx) => {
+            const textarea = row.querySelector("textarea");
+            let text = textarea.value;
+            const color = textarea.style.color || "#333";
+            const fontWeight = textarea.style.fontWeight || "normal";
+
+            if(text.trim() !== "") {
+                text = text.replace(/\n- /g, '\n<span style="color: #0b5ed7; font-weight: bold;">- </span>');
+
+                const itemDiv = document.createElement("div");
+                itemDiv.className = "export-item";
+                itemDiv.innerHTML = `<b style="color: #1a73e8; min-width: 25px;">${idx + 1})</b> <span style="color: ${color}; font-weight: ${fontWeight}; white-space: pre-wrap; flex-grow: 1;">${text}</span>`;
+                exList.appendChild(itemDiv);
+            }
+        });
+
+        const exportContainer = document.getElementById("export-container");
+        exportContainer.style.left = "0";
+
+        html2canvas(document.getElementById("export-area"), { scale: 2 }).then(canvas => {
+            exportContainer.style.left = "-9999px";
+            
+            const link = document.createElement('a');
+            link.download = `BienBan_ChotNoiDung_${Date.now()}.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        });
+    }
+</script>
+
+</body>
+</html>
