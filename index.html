@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sổ Tay Chốt Nội Dung Công Việc</title>
+    <title>Sổ Tay Nội Dung Công Việc</title>
     <!-- Thư viện chụp ảnh xuất ra gửi Zalo -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
@@ -230,24 +230,26 @@
             font-weight: bold;
         }
 
-        /* Modal hiển thị để chép thủ công chống lỗi trình duyệt */
-        #copy-modal {
+        /* Modal hiển thị chung */
+        #copy-modal, #image-modal {
             display: none;
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.6);
+            background: rgba(0,0,0,0.7);
             z-index: 2000;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: 15px;
         }
         .modal-content {
             background: #fff;
-            padding: 20px;
+            padding: 18px;
             border-radius: 10px;
             width: 100%;
             max-width: 500px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
         }
         .modal-content h3 {
             color: #1a73e8;
@@ -268,11 +270,38 @@
             background: #6c757d;
             color: white;
             border: none;
-            padding: 8px 16px;
+            padding: 10px 16px;
             border-radius: 6px;
             cursor: pointer;
             font-weight: bold;
             width: 100%;
+            font-size: 14px;
+        }
+        .image-guide {
+            font-size: 13px;
+            color: #d93838;
+            margin-bottom: 10px;
+            font-weight: bold;
+            background: #fff5f5;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px dashed #feb2b2;
+        }
+        #image-preview-box {
+            margin-bottom: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #f9f9f9;
+        }
+        #image-preview-box img {
+            width: 100%;
+            display: block;
+            -webkit-touch-callout: default;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 8px;
         }
 
         /* Khung xuất ảnh mẫu gửi Zalo */
@@ -349,7 +378,7 @@
             <option value="2">2x</option>
         </select>
         <button class="btn-speak" onclick="speakText()" title="Đọc">🔊 Đọc</button>
-        <button class="btn-export" onclick="exportImage()">📸 Ảnh</button>
+        <button class="btn-export" id="btn-export-img" onclick="exportImage()">📸 Ảnh</button>
     </div>
 </div>
 
@@ -362,8 +391,23 @@
     </div>
 </div>
 
+<!-- Modal hiển thị ảnh để lưu hoặc nhấn giữ trên Zalo/iPhone -->
+<div id="image-modal">
+    <div class="modal-content" style="text-align: center;">
+        <h3>📸 Ảnh đã tạo xong</h3>
+        <div class="image-guide">
+            👉 Trên Zalo / iPhone: <b>Nhấn giữ vào ảnh bên dưới</b> để chọn <b>"Lưu ảnh"</b> hoặc <b>"Chia sẻ"</b>.
+        </div>
+        <div id="image-preview-box"></div>
+        <div class="modal-actions">
+            <a id="btn-direct-download" class="btn-export" style="flex: 1; text-decoration: none; padding: 10px; font-size: 14px; text-align: center;">⬇️ Tải về máy</a>
+            <button class="modal-close" style="flex: 1;" onclick="closeImageModal()">Đóng</button>
+        </div>
+    </div>
+</div>
+
 <!-- Khu vực ẩn dùng để render ảnh xuất ra -->
-<div id="export-container" style="position: absolute; left: -9999px; top: 0; width: 600px; background: #fff; padding: 25px;">
+<div id="export-container" style="position: fixed; left: -9999px; top: 0; width: 600px; background: #fff; padding: 25px; z-index: -1;">
     <div id="export-area">
         <div class="export-title" id="ex-title" style="display: none;"></div>
         <div id="ex-content-list"></div>
@@ -431,7 +475,7 @@
             }
         });
 
-        textarea.addEventListener("input", function(e) {
+        textarea.addEventListener("input", function() {
             let val = this.value;
             let lines = val.split("\n");
             let modified = false;
@@ -461,7 +505,7 @@
 
     function deleteRow(btn) {
         const row = btn.closest(".row-item");
-        if(document.querySelectorAll(".row-item").length > 1) {
+        if (document.querySelectorAll(".row-item").length > 1) {
             row.remove();
             updateRowNumbers();
         } else {
@@ -502,7 +546,6 @@
         activeInput.style.color = colorCode;
     }
 
-    // Mở bảng hiện văn bản để chép thủ công 100% thành công trên điện thoại
     function openCopyModal() {
         const docTitle = document.getElementById("doc-title").value.trim();
         let textToCopy = "";
@@ -515,7 +558,7 @@
         rows.forEach((row, idx) => {
             const textarea = row.querySelector("textarea");
             const text = textarea.value.trim();
-            if(text !== "") {
+            if (text !== "") {
                 textToCopy += `${idx + 1}) ${text}\n`;
             }
         });
@@ -530,6 +573,10 @@
 
     function closeCopyModal() {
         document.getElementById("copy-modal").style.display = "none";
+    }
+
+    function closeImageModal() {
+        document.getElementById("image-modal").style.display = "none";
     }
 
     function speakText() {
@@ -551,7 +598,7 @@
         rows.forEach((row, idx) => {
             const textarea = row.querySelector("textarea");
             const text = textarea.value.trim();
-            if(text !== "") {
+            if (text !== "") {
                 textToSpeak += `Mục ${idx + 1}: ${text}. `;
             }
         });
@@ -581,7 +628,21 @@
         window.speechSynthesis.speak(utterance);
     }
 
+    function escapeHTML(str) {
+        return str
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
     function exportImage() {
+        if (typeof html2canvas === 'undefined') {
+            alert("Không tải được công cụ tạo ảnh (có thể do mất mạng hoặc mở file offline). Vui lòng kiểm tra kết nối mạng và tải lại trang!");
+            return;
+        }
+
         const docTitle = document.getElementById("doc-title").value.trim();
         const exTitle = document.getElementById("ex-title");
 
@@ -599,32 +660,67 @@
         exList.innerHTML = "";
 
         const rows = document.querySelectorAll(".row-item");
+        let hasContent = false;
+
         rows.forEach((row, idx) => {
             const textarea = row.querySelector("textarea");
             let text = textarea.value;
             const color = textarea.style.color || "#333";
             const fontWeight = textarea.style.fontWeight || "normal";
 
-            if(text.trim() !== "") {
-                text = text.replace(/\n- /g, '\n<span style="color: #0b5ed7; font-weight: bold;">- </span>');
+            if (text.trim() !== "") {
+                hasContent = true;
+                let safeText = escapeHTML(text);
+                safeText = safeText.replace(/\n- /g, '\n<span style="color: #0b5ed7; font-weight: bold;">- </span>');
+                if (safeText.startsWith("- ")) {
+                    safeText = '<span style="color: #0b5ed7; font-weight: bold;">- </span>' + safeText.slice(2);
+                }
 
                 const itemDiv = document.createElement("div");
                 itemDiv.className = "export-item";
-                itemDiv.innerHTML = `<b style="color: #1a73e8; min-width: 25px;">${idx + 1})</b> <span style="color: ${color}; font-weight: ${fontWeight}; white-space: pre-wrap; flex-grow: 1;">${text}</span>`;
+                itemDiv.innerHTML = `<b style="color: #1a73e8; min-width: 25px;">${idx + 1})</b> <span style="color: ${color}; font-weight: ${fontWeight}; white-space: pre-wrap; flex-grow: 1;">${safeText}</span>`;
                 exList.appendChild(itemDiv);
             }
         });
 
+        if (!hasContent && docTitle === "") {
+            alert("Vui lòng nhập tiêu đề hoặc nội dung trước khi xuất ảnh!");
+            return;
+        }
+
+        const btnExport = document.getElementById("btn-export-img");
+        const originalBtnText = btnExport.innerText;
+        btnExport.innerText = "⏳ Đang tạo...";
+        btnExport.disabled = true;
+
         const exportContainer = document.getElementById("export-container");
         exportContainer.style.left = "0";
 
-        html2canvas(document.getElementById("export-area"), { scale: 2 }).then(canvas => {
+        html2canvas(document.getElementById("export-area"), {
+            scale: 2,
+            backgroundColor: "#ffffff",
+            useCORS: true
+        }).then(canvas => {
             exportContainer.style.left = "-9999px";
-            
-            const link = document.createElement('a');
-            link.download = `ChotNoiDung_${Date.now()}.png`;
-            link.href = canvas.toDataURL("image/png");
-            link.click();
+            btnExport.innerText = originalBtnText;
+            btnExport.disabled = false;
+
+            const imgData = canvas.toDataURL("image/png");
+
+            // Hiển thị ảnh trong Modal để Zalo / iPhone nhấn giữ lưu dễ dàng
+            const previewBox = document.getElementById("image-preview-box");
+            previewBox.innerHTML = `<img src="${imgData}" alt="Ảnh nội dung" />`;
+
+            const downloadBtn = document.getElementById("btn-direct-download");
+            downloadBtn.href = imgData;
+            downloadBtn.download = `ChotNoiDung_${Date.now()}.png`;
+
+            document.getElementById("image-modal").style.display = "flex";
+        }).catch(err => {
+            exportContainer.style.left = "-9999px";
+            btnExport.innerText = originalBtnText;
+            btnExport.disabled = false;
+            alert("Không thể xuất ảnh trên trình duyệt này. Bạn hãy thử mở bằng Chrome hoặc Safari nhé!");
         });
     }
 </script>
